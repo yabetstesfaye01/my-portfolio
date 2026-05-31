@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Git Quiz App | Yabets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#080808;--surface:#111;--surface2:#1a1a1a;--surface3:#222;
+  --border:rgba(255,255,255,0.07);--accent:#7c6ef7;--accent2:#c8f06e;
+  --text:#f0ede8;--muted:#666;--green:#6ef0c8;--red:#f87171;
+  --font-d:'Syne',sans-serif;--font-m:'Space Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-d);min-height:100vh;}
+
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:16px 32px;display:flex;align-items:center;gap:20px;
+  position:sticky;top:0;z-index:100;
+}
+.back{
+  font-family:var(--font-m);font-size:0.78rem;color:var(--muted);
+  text-decoration:none;border:1px solid var(--border);border-radius:3px;
+  padding:8px 14px;transition:all 0.2s;
+}
+.back:hover{color:var(--text);border-color:rgba(255,255,255,0.2);}
+.topbar-title{font-size:1rem;font-weight:700;}
+.topbar-sub{font-family:var(--font-m);font-size:0.72rem;color:var(--muted);margin-left:auto;}
+
+.app{max-width:680px;margin:0 auto;padding:60px 32px;}
+
+/* INTRO SCREEN */
+.intro{text-align:center;padding:20px 0;}
+.intro-icon{font-size:4rem;margin-bottom:24px;}
+.intro h1{font-size:2.5rem;font-weight:800;margin-bottom:16px;}
+.intro h1 span{color:var(--accent);}
+.intro p{color:var(--muted);line-height:1.8;margin-bottom:12px;font-size:0.95rem;}
+.intro-stats{
+  display:flex;justify-content:center;gap:32px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:4px;padding:20px;margin:32px 0;
+}
+.istat{text-align:center;}
+.istat-num{font-size:1.6rem;font-weight:800;color:var(--accent);}
+.istat-label{font-family:var(--font-m);font-size:0.68rem;color:var(--muted);margin-top:4px;}
+.start-btn{
+  background:var(--accent);color:#fff;border:none;border-radius:3px;
+  padding:14px 40px;font-size:1rem;font-weight:700;font-family:var(--font-d);
+  cursor:pointer;transition:opacity 0.2s;
+}
+.start-btn:hover{opacity:0.85;}
+
+/* QUIZ */
+.quiz{display:none;}
+.quiz-meta{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:28px;
+}
+.q-counter{font-family:var(--font-m);font-size:0.72rem;color:var(--muted);}
+.q-score{font-family:var(--font-m);font-size:0.72rem;color:var(--accent2);}
+.progress{height:3px;background:var(--surface3);border-radius:2px;margin-bottom:36px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.4s ease;}
+
+.question{font-size:1.2rem;font-weight:700;line-height:1.5;margin-bottom:28px;}
+
+/* CODE HINT */
+.code-hint{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:4px;padding:14px 18px;margin-bottom:28px;
+  font-family:var(--font-m);font-size:0.82rem;color:var(--accent2);
+}
+
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.opt{
+  background:var(--surface);border:1px solid var(--border);border-radius:4px;
+  padding:15px 20px;cursor:pointer;font-size:0.95rem;
+  font-family:var(--font-d);color:var(--text);text-align:left;
+  transition:all 0.15s;display:flex;align-items:center;gap:14px;
+}
+.opt:hover:not(:disabled){background:var(--surface2);border-color:rgba(124,110,247,0.4);}
+.opt:disabled{cursor:default;}
+.opt.correct{background:rgba(110,240,200,0.08);border-color:#6ef0c8;color:var(--green);}
+.opt.wrong{background:rgba(248,113,113,0.08);border-color:#f87171;color:var(--red);}
+.opt.show-correct{border-color:rgba(110,240,200,0.4);}
+.opt-letter{
+  width:28px;height:28px;border-radius:3px;background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-m);font-size:0.72rem;flex-shrink:0;
+  transition:all 0.15s;
+}
+.opt.correct .opt-letter{background:rgba(110,240,200,0.2);color:var(--green);}
+.opt.wrong .opt-letter{background:rgba(248,113,113,0.2);color:var(--red);}
+
+.feedback{
+  padding:16px 20px;border-radius:4px;font-size:0.88rem;
+  line-height:1.7;margin-bottom:20px;display:none;
+}
+.feedback.show{display:block;}
+.feedback.c{background:rgba(110,240,200,0.08);border:1px solid rgba(110,240,200,0.2);color:var(--green);}
+.feedback.w{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);color:var(--red);}
+.feedback strong{display:block;margin-bottom:4px;}
+
+.next-btn{
+  width:100%;background:var(--accent);color:#fff;border:none;border-radius:3px;
+  padding:13px;font-size:0.95rem;font-weight:700;font-family:var(--font-d);
+  cursor:pointer;transition:opacity 0.2s;display:none;
+}
+.next-btn.show{display:block;}
+.next-btn:hover{opacity:0.85;}
+
+/* RESULT */
+.result{display:none;text-align:center;padding:20px 0;}
+.result-icon{font-size:4rem;margin-bottom:24px;}
+.result h2{font-size:2rem;font-weight:800;margin-bottom:8px;}
+.big-score{font-size:5rem;font-weight:800;color:var(--accent);line-height:1;margin:20px 0 8px;}
+.result-msg{color:var(--muted);margin-bottom:32px;line-height:1.7;}
+.result-breakdown{
+  background:var(--surface);border:1px solid var(--border);border-radius:4px;
+  padding:24px;margin-bottom:32px;
+}
+.breakdown-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--border);
+  font-size:0.9rem;
+}
+.breakdown-row:last-child{border-bottom:none;}
+.breakdown-row span{color:var(--muted);}
+.breakdown-row strong{color:var(--text);}
+.result-btns{display:flex;gap:12px;justify-content:center;}
+.restart{
+  background:var(--accent);color:#fff;border:none;border-radius:3px;
+  padding:12px 28px;font-size:0.9rem;font-weight:700;font-family:var(--font-d);cursor:pointer;
+}
+.restart:hover{opacity:0.85;}
+.go-home{
+  background:transparent;color:var(--muted);border:1px solid var(--border);
+  border-radius:3px;padding:12px 28px;font-size:0.9rem;font-family:var(--font-d);
+  cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s;
+}
+.go-home:hover{color:var(--text);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="back">← Portfolio</a>
+  <div class="topbar-title">Git Quiz App 🧠</div>
+  <div class="topbar-sub">by Yabets</div>
+</div>
+
+<div class="app">
+
+  <!-- INTRO -->
+  <div class="intro" id="intro">
+    <div class="intro-icon">🧠</div>
+    <h1>Test your <span>Git</span> knowledge.</h1>
+    <p>Think you know Git? Put it to the test with 10 questions covering commits, branches, remotes, and more.</p>
+    <p>Each question has instant feedback so you learn as you go.</p>
+    <div class="intro-stats">
+      <div class="istat"><div class="istat-num">10</div><div class="istat-label">Questions</div></div>
+      <div class="istat"><div class="istat-num">~5</div><div class="istat-label">Minutes</div></div>
+      <div class="istat"><div class="istat-num">∞</div><div class="istat-label">Replays</div></div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">Start Quiz →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz" id="quiz">
+    <div class="quiz-meta">
+      <span class="q-counter" id="q-counter">Question 1 of 10</span>
+      <span class="q-score" id="q-score">Score: 0</span>
+    </div>
+    <div class="progress"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <div class="question" id="q-text"></div>
+    <div class="code-hint" id="q-hint" style="display:none"></div>
+    <div class="options" id="q-opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">Next Question →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result" id="result">
+    <div class="result-icon" id="r-icon"></div>
+    <h2>Quiz Complete!</h2>
+    <div class="big-score" id="r-score"></div>
+    <div class="result-msg" id="r-msg"></div>
+    <div class="result-breakdown">
+      <div class="breakdown-row"><span>Correct answers</span><strong id="r-correct"></strong></div>
+      <div class="breakdown-row"><span>Wrong answers</span><strong id="r-wrong"></strong></div>
+      <div class="breakdown-row"><span>Accuracy</span><strong id="r-pct"></strong></div>
+    </div>
+    <div class="result-btns">
+      <button class="restart" onclick="startQuiz()">Try Again</button>
+      <a href="index.html" class="go-home">Back to Portfolio</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions=[
+  {
+    q:"What command do you run to start tracking a folder with Git?",
+    hint:null,
+    opts:["git start","git init","git create","git track"],
+    ans:1,
+    exp:"git init initializes a new Git repository by creating a hidden .git folder inside your project folder."
+  },
+  {
+    q:"Which command stages ALL changed files so they're ready to commit?",
+    hint:"git ___ .",
+    opts:["git commit .","git save .","git add .","git stage ."],
+    ans:2,
+    exp:"git add . stages everything in your current folder. The dot (.) means 'all files here'. You can also add specific files: git add filename.txt"
+  },
+  {
+    q:"How do you save a snapshot of your staged files with a message?",
+    hint:'git commit -m "your message here"',
+    opts:["git save -m 'msg'","git commit -m 'msg'","git push -m 'msg'","git snap -m 'msg'"],
+    ans:1,
+    exp:"git commit saves a permanent snapshot of your staged files. The -m flag lets you attach a descriptive message. Good commit messages explain WHAT changed and WHY."
+  },
+  {
+    q:"What does 'origin' refer to in git push origin main?",
+    hint:null,
+    opts:["The main branch","The first commit","The remote repo URL (usually GitHub)","Your local folder"],
+    ans:2,
+    exp:"'origin' is just a shorthand name for the remote repository URL you set up with git remote add origin <url>. It's a nickname for your GitHub repo."
+  },
+  {
+    q:"How do you create a new branch AND switch to it in one command?",
+    hint:"git switch ___ feature/my-feature",
+    opts:["git branch -new feature/my-feature","git switch feature/my-feature","git switch -c feature/my-feature","git checkout feature/my-feature"],
+    ans:2,
+    exp:"git switch -c branchname creates AND switches to the new branch. The -c flag stands for 'create'. Without -c, switch just moves you to an existing branch."
+  },
+  {
+    q:"Your teammate pushed changes to GitHub. How do you get their changes onto your machine?",
+    hint:null,
+    opts:["git fetch main","git pull origin main","git sync origin main","git get origin main"],
+    ans:1,
+    exp:"git pull origin main downloads changes from GitHub (origin) and automatically merges them into your current branch. It's the opposite of git push."
+  },
+  {
+    q:"You started editing files but need to switch branches. Your changes aren't ready to commit. What do you do?",
+    hint:null,
+    opts:["git save","git stash","git temp","git hold"],
+    ans:1,
+    exp:"git stash temporarily saves your uncommitted changes and cleans your working directory. Run git stash pop later to bring them back."
+  },
+  {
+    q:"What does git log --oneline show you?",
+    hint:null,
+    opts:["Only the latest commit","A compact one-line-per-commit history","Your current branch","Unstaged changes"],
+    ans:1,
+    exp:"git log --oneline shows the full commit history but compressed into one line per commit — showing just the short hash and message. Very useful for a quick overview."
+  },
+  {
+    q:"You made a commit on the wrong branch. Which command safely undoes the last commit but KEEPS your changes?",
+    hint:"git reset ___ HEAD~1",
+    opts:["git reset --hard HEAD~1","git reset --soft HEAD~1","git revert HEAD","git undo HEAD~1"],
+    ans:1,
+    exp:"git reset --soft HEAD~1 moves the commit pointer back one step but keeps all your changes staged. --hard would discard the changes entirely — use that with caution!"
+  },
+  {
+    q:"What is a Pull Request (PR) on GitHub?",
+    hint:null,
+    opts:["A command to pull code from a repo","A way to download files","A request to merge your branch into another branch, for code review","A way to delete a branch"],
+    ans:2,
+    exp:"A Pull Request is a GitHub feature that lets you propose merging your branch into another (usually main). It allows teammates to review, comment, and approve your changes before they're merged."
+  }
+];
+
+let qi=0, score=0, answered=false;
+const letters=['A','B','C','D'];
+
+function startQuiz(){
+  qi=0; score=0; answered=false;
+  document.getElementById('intro').style.display='none';
+  document.getElementById('result').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  renderQ();
+}
+
+function renderQ(){
+  answered=false;
+  const q=questions[qi];
+  document.getElementById('q-counter').textContent=`Question ${qi+1} of ${questions.length}`;
+  document.getElementById('q-score').textContent=`Score: ${score}`;
+  document.getElementById('prog').style.width=((qi/questions.length)*100)+'%';
+  document.getElementById('q-text').textContent=q.q;
+  const hint=document.getElementById('q-hint');
+  if(q.hint){hint.style.display='block';hint.textContent='$ '+q.hint;}
+  else{hint.style.display='none';}
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('next-btn').className='next-btn';
+  document.getElementById('q-opts').innerHTML=q.opts.map((o,i)=>
+    `<button class="opt" id="opt-${i}" onclick="answer(${i})">
+      <span class="opt-letter">${letters[i]}</span>${o}
+    </button>`
+  ).join('');
+}
+
+function answer(i){
+  if(answered)return;
+  answered=true;
+  const q=questions[qi];
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach(o=>o.disabled=true);
+  const fb=document.getElementById('feedback');
+  if(i===q.ans){
+    score++;
+    opts[i].classList.add('correct');
+    fb.className='feedback show c';
+    fb.innerHTML=`<strong>Correct!</strong>${q.exp}`;
+  }else{
+    opts[i].classList.add('wrong');
+    opts[q.ans].classList.add('show-correct');
+    fb.className='feedback show w';
+    fb.innerHTML=`<strong>Not quite.</strong>${q.exp}`;
+  }
+  document.getElementById('q-score').textContent=`Score: ${score}`;
+  document.getElementById('next-btn').className='next-btn show';
+  document.getElementById('next-btn').textContent=qi+1===questions.length?'See Results →':'Next Question →';
+}
+
+function nextQ(){
+  qi++;
+  if(qi>=questions.length){showResult();return;}
+  renderQ();
+}
+
+function showResult(){
+  document.getElementById('quiz').style.display='none';
+  const r=document.getElementById('result');
+  r.style.display='block';
+  const pct=Math.round((score/questions.length)*100);
+  document.getElementById('r-score').textContent=score+'/'+questions.length;
+  document.getElementById('r-correct').textContent=score;
+  document.getElementById('r-wrong').textContent=questions.length-score;
+  document.getElementById('r-pct').textContent=pct+'%';
+  let icon='🎉',msg='';
+  if(pct>=90){icon='🏆';msg='Outstanding! You really know your Git. You\'re ready to collaborate on any project.';}
+  else if(pct>=70){icon='🎉';msg='Great work! You have a solid understanding of Git. Keep practicing and you\'ll master it.';}
+  else if(pct>=50){icon='📚';msg='Good effort! You know the basics. Review the questions you missed and try again.';}
+  else{icon='💪';msg='Keep going! Git takes practice. Re-read the explanations and try again — you\'ll get there.';}
+  document.getElementById('r-icon').textContent=icon;
+  document.getElementById('r-msg').textContent=msg;
+}
+</script>
+</body>
+</html>

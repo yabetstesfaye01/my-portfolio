@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Yabets | AI Engineering Student & Vibe Coder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- NOISE OVERLAY -->
+<div class="noise"></div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursor-follower"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Yabets<span class="dot">.</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+  <div class="nav-status"><span class="status-dot"></span>open to connect</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-eyebrow">
+    <span class="tag">AI Engineering Student</span>
+    <span class="tag">Vibe Coder</span>
+    <span class="tag">AI Enthusiast</span>
+  </div>
+  <h1 class="hero-title">
+    <span class="line reveal">Building the</span>
+    <span class="line reveal delay-1">future, one</span>
+    <span class="line reveal delay-2 accent-line">vibe at a time.</span>
+  </h1>
+  <p class="hero-sub reveal delay-3">
+    Hey, I'm <strong>Yabets</strong> — an AI engineering student from Ethiopia who codes by feel,
+    builds with intention, and believes every line of code should do something meaningful.
+  </p>
+  <div class="hero-cta reveal delay-4">
+    <a href="#projects" class="btn-main">See My Work <span class="arrow">↓</span></a>
+    <a href="#contact" class="btn-ghost">Let's Talk</a>
+  </div>
+  <div class="hero-scroll-hint">scroll to explore</div>
+  <div class="hero-bg-text">YABETS</div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="container">
+    <div class="section-label">// about me</div>
+    <div class="about-grid">
+      <div class="about-left">
+        <h2 class="section-title">I code by vibe,<br/>ship by vision.</h2>
+        <p>I'm an AI Engineering student from Ethiopia, obsessed with how artificial intelligence can reshape the world. When I'm not studying machine learning concepts, I'm building web projects that feel alive and intentional.</p>
+        <p>I believe the best code has personality. I call it <em>vibe coding</em> — writing software that reflects your energy and tells a story.</p>
+        <div class="about-facts">
+          <div class="fact"><span class="fact-num">3+</span><span class="fact-label">Projects Built</span></div>
+          <div class="fact"><span class="fact-num">∞</span><span class="fact-label">Curiosity Level</span></div>
+          <div class="fact"><span class="fact-num">ET</span><span class="fact-label">Ethiopia</span></div>
+        </div>
+      </div>
+      <div class="about-right">
+        <div class="skills-block">
+          <div class="skill-group">
+            <div class="skill-group-label">currently studying</div>
+            <div class="skill-pills">
+              <span class="pill">Machine Learning</span>
+              <span class="pill">Neural Networks</span>
+              <span class="pill">Python</span>
+              <span class="pill">Data Science</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-group-label">building with</div>
+            <div class="skill-pills">
+              <span class="pill">HTML</span>
+              <span class="pill">CSS</span>
+              <span class="pill">JavaScript</span>
+              <span class="pill">Git</span>
+              <span class="pill">GitHub</span>
+            </div>
+          </div>
+          <div class="skill-group">
+            <div class="skill-group-label">tools & environment</div>
+            <div class="skill-pills">
+              <span class="pill">VS Code</span>
+              <span class="pill">GitHub Copilot</span>
+              <span class="pill">Claude AI</span>
+              <span class="pill">Figma</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects" id="projects">
+  <div class="container">
+    <div class="section-label">// projects</div>
+    <h2 class="section-title">Things I've shipped.</h2>
+    <div class="projects-grid">
+
+      <!-- PROJECT 1 -->
+      <div class="project-card" onclick="window.location.href='budget-tracker.html'">
+        <div class="project-card-top">
+          <div class="project-number">01</div>
+          <div class="project-icon">💰</div>
+        </div>
+        <div class="project-body">
+          <h3>Student Budget Tracker</h3>
+          <p>A clean, functional tool to track income and expenses as a student. Categorized transactions, live balance, and a smooth UI that makes finances less scary.</p>
+          <div class="project-stack">
+            <span>HTML</span><span>CSS</span><span>JavaScript</span>
+          </div>
+        </div>
+        <div class="project-footer">
+          <span class="launch-link">Launch App →</span>
+        </div>
+      </div>
+
+      <!-- PROJECT 2 -->
+      <div class="project-card" onclick="window.location.href='git-quiz.html'">
+        <div class="project-card-top">
+          <div class="project-number">02</div>
+          <div class="project-icon">🧠</div>
+        </div>
+        <div class="project-body">
+          <h3>Git Quiz App</h3>
+          <p>An interactive quiz to test your Git knowledge. Built while learning Git myself — 8 questions, instant feedback, progress tracking, and a final score.</p>
+          <div class="project-stack">
+            <span>HTML</span><span>CSS</span><span>JavaScript</span>
+          </div>
+        </div>
+        <div class="project-footer">
+          <span class="launch-link">Launch App →</span>
+        </div>
+      </div>
+
+      <!-- PROJECT 3 (coming soon) -->
+      <div class="project-card project-wip">
+        <div class="project-card-top">
+          <div class="project-number">03</div>
+          <div class="project-icon">🤖</div>
+        </div>
+        <div class="project-body">
+          <h3>AI Project <span class="wip-badge">Coming Soon</span></h3>
+          <p>An AI-powered project currently being cooked up. Something that brings machine learning into a real, usable interface. Stay tuned.</p>
+          <div class="project-stack">
+            <span>Python</span><span>ML</span><span>TBD</span>
+          </div>
+        </div>
+        <div class="project-footer">
+          <span class="launch-link muted">In the lab...</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="container">
+    <div class="section-label">// contact</div>
+    <h2 class="section-title">Let's build something<br/>together.</h2>
+    <p class="contact-sub">Whether you want to collaborate, talk AI, or just say hi — I'm always down for a good conversation.</p>
+    <div class="contact-links">
+      <a href="https://github.com/yabetstesfaye01" class="contact-link" target="_blank">
+        <span class="cl-icon">⬡</span>
+        <span class="cl-label">GitHub</span>
+        <span class="cl-handle">@yabetstesfaye01</span>
+      </a>
+      <a href="mailto:you@email.com" class="contact-link">
+        <span class="cl-icon">✉</span>
+        <span class="cl-label">Email</span>
+        <span class="cl-handle">say hello</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-logo">Yabets<span class="dot">.</span></span>
+    <span class="footer-copy">Built with HTML, CSS, Git & good vibes · 2026</span>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

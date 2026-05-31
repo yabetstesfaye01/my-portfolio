@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Budget Tracker | Yabets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#080808;--surface:#111;--surface2:#1a1a1a;--surface3:#222;
+  --border:rgba(255,255,255,0.07);--accent:#c8f06e;--red:#f87171;--green:#6ef0c8;
+  --text:#f0ede8;--muted:#666;
+  --font-d:'Syne',sans-serif;--font-m:'Space Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-d);min-height:100vh;}
+
+/* TOP BAR */
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:16px 32px;display:flex;align-items:center;gap:20px;
+  position:sticky;top:0;z-index:100;
+}
+.back{
+  font-family:var(--font-m);font-size:0.78rem;color:var(--muted);
+  text-decoration:none;border:1px solid var(--border);border-radius:3px;
+  padding:8px 14px;transition:all 0.2s;
+}
+.back:hover{color:var(--text);border-color:rgba(255,255,255,0.2);}
+.topbar-title{font-size:1rem;font-weight:700;}
+.topbar-sub{font-family:var(--font-m);font-size:0.72rem;color:var(--muted);margin-left:auto;}
+
+/* LAYOUT */
+.app{max-width:900px;margin:0 auto;padding:40px 32px;}
+
+/* SUMMARY CARDS */
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px;}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:24px;}
+.scard .slabel{font-family:var(--font-m);font-size:0.7rem;color:var(--muted);letter-spacing:0.08em;margin-bottom:10px;}
+.scard .sval{font-size:1.8rem;font-weight:800;line-height:1;}
+.scard.inc .sval{color:var(--green);}
+.scard.exp .sval{color:var(--red);}
+.scard.bal .sval{color:var(--text);}
+
+/* PROGRESS BAR */
+.budget-bar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:20px;margin-bottom:32px;}
+.bar-label{display:flex;justify-content:space-between;margin-bottom:10px;}
+.bar-label span{font-family:var(--font-m);font-size:0.72rem;color:var(--muted);}
+.bar-label strong{color:var(--text);}
+.bar-track{height:8px;background:var(--surface3);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--green);border-radius:4px;transition:width 0.5s ease;max-width:100%;}
+.bar-fill.warning{background:#f0c06e;}
+.bar-fill.danger{background:var(--red);}
+
+/* FORM */
+.form-section{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:28px;margin-bottom:32px;}
+.form-title{font-size:1rem;font-weight:700;margin-bottom:24px;}
+.type-row{display:flex;gap:0;border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-bottom:20px;}
+.type-btn{
+  flex:1;padding:10px;border:none;background:transparent;
+  color:var(--muted);cursor:pointer;font-family:var(--font-m);font-size:0.8rem;
+  transition:all 0.2s;
+}
+.type-btn.on-inc{background:rgba(110,240,200,0.12);color:var(--green);}
+.type-btn.on-exp{background:rgba(248,113,113,0.12);color:var(--red);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.fg{display:flex;flex-direction:column;gap:6px;}
+.fg label{font-family:var(--font-m);font-size:0.7rem;color:var(--muted);letter-spacing:0.05em;}
+.fg input,.fg select{
+  background:var(--surface2);color:var(--text);
+  border:1px solid var(--border);border-radius:3px;
+  padding:11px 14px;font-size:0.9rem;font-family:var(--font-d);
+  outline:none;transition:border-color 0.2s;
+}
+.fg input:focus,.fg select:focus{border-color:rgba(200,240,110,0.5);}
+.fg select option{background:#1a1a1a;}
+.submit{
+  width:100%;background:var(--accent);color:#080808;
+  border:none;border-radius:3px;padding:13px;
+  font-size:0.95rem;font-weight:700;font-family:var(--font-d);
+  cursor:pointer;transition:opacity 0.2s;
+}
+.submit:hover{opacity:0.85;}
+
+/* FILTER ROW */
+.filter-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;}
+.filter-row span{font-family:var(--font-m);font-size:0.72rem;color:var(--muted);}
+.filter-btn{
+  font-family:var(--font-m);font-size:0.72rem;color:var(--muted);
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:3px;padding:6px 12px;cursor:pointer;transition:all 0.2s;
+}
+.filter-btn.active,.filter-btn:hover{color:var(--accent);border-color:rgba(200,240,110,0.3);}
+
+/* TRANSACTIONS */
+.tx-section h3{font-size:1rem;font-weight:700;margin-bottom:16px;}
+.tx-list{display:flex;flex-direction:column;gap:8px;}
+.tx{
+  background:var(--surface);border:1px solid var(--border);border-radius:4px;
+  padding:16px 20px;display:flex;align-items:center;gap:16px;
+  transition:background 0.2s;
+}
+.tx:hover{background:var(--surface2);}
+.tx-ico{
+  width:42px;height:42px;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;
+}
+.tx-ico.i{background:rgba(110,240,200,0.1);}
+.tx-ico.e{background:rgba(248,113,113,0.1);}
+.tx-info{flex:1;min-width:0;}
+.tx-name{font-size:0.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-meta{font-family:var(--font-m);font-size:0.7rem;color:var(--muted);margin-top:3px;}
+.tx-amt{font-size:1rem;font-weight:700;white-space:nowrap;}
+.tx-amt.i{color:var(--green);}
+.tx-amt.e{color:var(--red);}
+.tx-del{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:4px 8px;transition:color 0.2s;flex-shrink:0;}
+.tx-del:hover{color:var(--red);}
+.empty{text-align:center;padding:48px;color:var(--muted);font-family:var(--font-m);font-size:0.82rem;}
+.empty span{display:block;font-size:2rem;margin-bottom:12px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="back">← Portfolio</a>
+  <div class="topbar-title">Student Budget Tracker 💰</div>
+  <div class="topbar-sub">by Yabets</div>
+</div>
+
+<div class="app">
+
+  <div class="summary">
+    <div class="scard inc"><div class="slabel">TOTAL INCOME</div><div class="sval" id="s-inc">$0.00</div></div>
+    <div class="scard exp"><div class="slabel">TOTAL EXPENSES</div><div class="sval" id="s-exp">$0.00</div></div>
+    <div class="scard bal"><div class="slabel">BALANCE</div><div class="sval" id="s-bal">$0.00</div></div>
+  </div>
+
+  <div class="budget-bar-wrap">
+    <div class="bar-label">
+      <span>Spending vs Income</span>
+      <strong id="bar-pct">0%</strong>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="bar-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-title">Add Transaction</div>
+    <div class="type-row">
+      <button class="type-btn on-inc" id="btn-i" onclick="setType('income')">+ Income</button>
+      <button class="type-btn" id="btn-e" onclick="setType('expense')">- Expense</button>
+    </div>
+    <div class="form-grid">
+      <div class="fg"><label>DESCRIPTION</label><input id="f-desc" type="text" placeholder="e.g. Part-time job"/></div>
+      <div class="fg"><label>AMOUNT ($)</label><input id="f-amt" type="number" placeholder="0.00" min="0" step="0.01"/></div>
+      <div class="fg">
+        <label>CATEGORY</label>
+        <select id="f-cat">
+          <option value="Food 🍔">Food 🍔</option>
+          <option value="Transport 🚌">Transport 🚌</option>
+          <option value="Books 📚">Books 📚</option>
+          <option value="Entertainment 🎮">Entertainment 🎮</option>
+          <option value="Rent 🏠">Rent 🏠</option>
+          <option value="Job 💼">Job 💼</option>
+          <option value="Scholarship 🎓">Scholarship 🎓</option>
+          <option value="Family ❤️">Family ❤️</option>
+          <option value="Other 📦">Other 📦</option>
+        </select>
+      </div>
+      <div class="fg"><label>DATE</label><input id="f-date" type="date"/></div>
+    </div>
+    <button class="submit" onclick="addTx()">Add Transaction</button>
+  </div>
+
+  <div class="tx-section">
+    <h3>Transactions</h3>
+    <div class="filter-row">
+      <span>filter:</span>
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('income',this)">Income</button>
+      <button class="filter-btn" onclick="setFilter('expense',this)">Expenses</button>
+    </div>
+    <div class="tx-list" id="tx-list">
+      <div class="empty"><span>💸</span>No transactions yet. Add one above!</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let txs=[], txType='income', filter='all';
+document.getElementById('f-date').valueAsDate=new Date();
+
+function setType(t){
+  txType=t;
+  document.getElementById('btn-i').className='type-btn'+(t==='income'?' on-inc':'');
+  document.getElementById('btn-e').className='type-btn'+(t==='expense'?' on-exp':'');
+}
+
+function setFilter(f,btn){
+  filter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function addTx(){
+  const desc=document.getElementById('f-desc').value.trim();
+  const amt=parseFloat(document.getElementById('f-amt').value);
+  const cat=document.getElementById('f-cat').value;
+  const date=document.getElementById('f-date').value;
+  if(!desc||!amt||amt<=0){alert('Please fill in description and amount!');return;}
+  txs.unshift({id:Date.now(),desc,amt,cat,date,type:txType});
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-amt').value='';
+  render();
+}
+
+function deleteTx(id){txs=txs.filter(t=>t.id!==id);render();}
+
+function render(){
+  const income=txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amt,0);
+  const expense=txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amt,0);
+  const bal=income-expense;
+  document.getElementById('s-inc').textContent='$'+income.toFixed(2);
+  document.getElementById('s-exp').textContent='$'+expense.toFixed(2);
+  const balEl=document.getElementById('s-bal');
+  balEl.textContent='$'+Math.abs(bal).toFixed(2);
+  balEl.style.color=bal>=0?'var(--green)':'var(--red)';
+  if(bal<0) balEl.textContent='-$'+Math.abs(bal).toFixed(2);
+
+  const pct=income>0?Math.min(Math.round((expense/income)*100),100):0;
+  document.getElementById('bar-pct').textContent=pct+'%';
+  const fill=document.getElementById('bar-fill');
+  fill.style.width=pct+'%';
+  fill.className='bar-fill'+(pct>=100?' danger':pct>=75?' warning':'');
+
+  const visible=filter==='all'?txs:txs.filter(t=>t.type===filter);
+  const list=document.getElementById('tx-list');
+  if(!visible.length){
+    list.innerHTML='<div class="empty"><span>💸</span>No transactions here yet.</div>';return;
+  }
+  list.innerHTML=visible.map(t=>`
+    <div class="tx">
+      <div class="tx-ico ${t.type==='income'?'i':'e'}">${t.cat.split(' ').pop()}</div>
+      <div class="tx-info">
+        <div class="tx-name">${t.desc}</div>
+        <div class="tx-meta">${t.cat.split(' ')[0]} · ${t.date}</div>
+      </div>
+      <div class="tx-amt ${t.type==='income'?'i':'e'}">${t.type==='income'?'+':'-'}$${t.amt.toFixed(2)}</div>
+      <button class="tx-del" onclick="deleteTx(${t.id})">✕</button>
+    </div>`).join('');
+}
+render();
+</script>
+</body>
+</html>
